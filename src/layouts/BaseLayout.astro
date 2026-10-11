@@ -1,0 +1,81 @@
+---
+import ContactCta from "../components/ContactCta.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { company } from "../data/company";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+  // お問い合わせページなど、共通のお問い合わせ欄が不要なページでは false にする
+  showContactCta?: boolean;
+}
+
+const { title, description, showContactCta = true } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${title}｜${company.name}`}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+  </head>
+  <!-- サイト全体の基本の文字色。各要素はこの色を引き継ぐ -->
+  <body class="bg-white text-cyan-950 antialiased">
+    <Header />
+    <main>
+      <slot />
+    </main>
+    {showContactCta && <ContactCta />}
+    <Footer />
+
+    <script is:inline>
+      // スクロールして画面に入った要素を、ふわっと表示する（data-reveal を付けた要素が対象）
+      // data-reveal="left"：左から / "fade"：その場で / "line"：線が左から伸びる / 値なし：下から
+      // data-reveal-delay="1"〜"5"：表示を 0.1秒単位で遅らせる
+      (() => {
+        if (!("IntersectionObserver" in window)) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const hiddenClasses = {
+          up: ["opacity-0", "translate-y-8"],
+          left: ["opacity-0", "-translate-x-8"],
+          fade: ["opacity-0"],
+          line: ["scale-x-0"],
+        };
+        const delayClasses = {
+          1: "delay-100",
+          2: "delay-200",
+          3: "delay-300",
+          4: "delay-400",
+          5: "delay-500",
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const element = entry.target;
+              element.classList.remove(...hiddenClasses[element.dataset.reveal || "up"]);
+              observer.unobserve(element);
+            }
+          },
+          { rootMargin: "0px 0px -10% 0px" },
+        );
+
+        for (const element of document.querySelectorAll("[data-reveal]")) {
+          const type = element.dataset.reveal || "up";
+          element.classList.add("transition", "duration-1000", "ease-out", ...hiddenClasses[type]);
+          if (type === "line") element.classList.add("origin-left");
+          const delay = delayClasses[element.dataset.revealDelay];
+          if (delay) element.classList.add(delay);
+          observer.observe(element);
+        }
+      })();
+    </script>
+  </body>
+</html>

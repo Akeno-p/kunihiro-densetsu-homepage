@@ -1,0 +1,121 @@
+---
+// セクションの区切り：配線ルートに見立てた1本の線
+// 画面の右端から来た線がコンテンツの左端で下へ曲がり、次のセクションの見出しの真上で止まる
+// 線の先の端子（点）は、スクロールに合わせて右端から線の上を進み、
+// data-cable-target を付けた要素（次のセクション）の上端が画面の中央に来たところで終点に着く
+---
+
+<div class="overflow-x-clip" aria-hidden="true">
+  <div class="mx-auto max-w-6xl px-5 md:px-8">
+    <div class="relative h-16 md:h-20" data-cable>
+      <!-- 上の辺が横に走る線、左の辺が下りる線。右側は画面の端で切れる -->
+      <div class="absolute top-0 left-0 h-full w-screen rounded-tl-2xl border-t border-l border-cyan-500">
+      </div>
+      <!-- 端子：光の輪と点。JavaScript が動かないときは終点（左下）に表示する -->
+      <svg class="absolute inset-0 h-full w-full overflow-visible">
+        <circle
+          cx="0.5"
+          cy="100%"
+          r="12"
+          stroke-width="1"
+          class="fill-cyan-400/15 stroke-cyan-400/40"
+          data-cable-node
+        />
+        <circle cx="0.5" cy="100%" r="4" class="fill-cyan-500" data-cable-node />
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const box = document.currentScript.previousElementSibling.querySelector("[data-cable]");
+    const nodes = box.querySelectorAll("[data-cable-node]");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const radius = 15.5; // 角丸（rounded-2xl = 16px）の、線の中心を通る半径
+    const corner = radius + 0.5;
+    let target = null;
+    let size = null; // 線の形と終点の位置（読み込み時・画面サイズが変わったときに測る）
+
+    const measure = () => {
+      const rect = box.getBoundingClientRect();
+      target ??= document.querySelector("[data-cable-target]");
+      size = {
+        startX: document.documentElement.clientWidth - rect.left,
+        height: rect.height,
+        end: target
+          ? target.getBoundingClientRect().top + window.scrollY - window.innerHeight / 2
+          : null,
+      };
+    };
+
+    // 線の上で、始点（右端）から割合 progress（0〜1）だけ進んだ位置を返す
+    const pointAt = (progress) => {
+      const horizontal = Math.max(size.startX - corner, 0);
+      const arc = (Math.PI / 2) * radius;
+      const vertical = size.height - corner;
+      let distance = progress * (horizontal + arc + vertical);
+
+      if (distance <= horizontal) return [size.startX - distance, 0.5];
+      distance -= horizontal;
+      if (distance <= arc) {
+        const angle = -Math.PI / 2 - distance / radius;
+        return [corner + radius * Math.cos(angle), corner + radius * Math.sin(angle)];
+      }
+      distance -= arc;
+      return [0.5, corner + distance];
+    };
+
+    // ページの一番上で 0、次のセクションの上端が画面の中央に来たときに 1
+    const scrollProgress = () => {
+      if (reduceMotion) return 1;
+      if (size.end === null) return 0;
+      return size.end <= 0 ? 1 : Math.min(window.scrollY / size.end, 1);
+    };
+
+    const place = (progress) => {
+      const [x, y] = pointAt(progress);
+      for (const node of nodes) {
+        node.setAttribute("cx", x);
+        node.setAttribute("cy", y);
+      }
+    };
+
+    // 端子は、スクロール位置から決まる目標（goal）を毎フレーム少しずつ追いかける
+    // スクロールが飛び飛びに動いても、端子はなめらかに動く
+    let current = 0;
+    let goal = 0;
+    let frame = 0;
+
+    const render = () => {
+      current += (goal - current) * 0.12;
+      if (Math.abs(goal - current) < 0.0005) current = goal;
+      place(current);
+      frame = current === goal ? 0 : requestAnimationFrame(render);
+    };
+
+    const follow = () => {
+      goal = scrollProgress();
+      if (!frame) frame = requestAnimationFrame(render);
+    };
+
+    // 最初は追いかけずに、その場の位置に置く
+    const jump = () => {
+      measure();
+      current = goal = scrollProgress();
+      place(current);
+    };
+
+    jump();
+    window.addEventListener("scroll", follow, { passive: true });
+    window.addEventListener("resize", () => {
+      measure();
+      follow();
+    });
+    document.addEventListener("DOMContentLoaded", jump);
+    window.addEventListener("load", () => {
+      measure();
+      follow();
+    });
+  })();
+</script>

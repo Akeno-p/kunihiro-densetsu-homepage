@@ -1,0 +1,138 @@
+---
+import { createRandom, round, toLine, type Point } from "../lib/network";
+
+// メインビジュアルの網目のグラフィック（点と点を線でつなぐ＝「電気をつなぐ」）
+// 点の位置は乱数で決めるが、ビルドのたびに形が変わらないよう固定の種（seed）を使う
+const random = createRandom(20211203);
+
+// 各点を、近くの2点と線でつなぐ
+const connect = (points: Point[]) => {
+  const pairs = new Set<string>();
+  points.forEach((point, i) => {
+    points
+      .map((other, j) => ({ j, d: Math.hypot(other.x - point.x, other.y - point.y) }))
+      .filter(({ j, d }) => j !== i && d < 300)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 2)
+      .forEach(({ j }) => pairs.add([Math.min(i, j), Math.max(i, j)].join("-")));
+  });
+  return [...pairs].map((pair) => {
+    const [a, b] = pair.split("-").map((index) => points[Number(index)]);
+    return toLine(a, b);
+  });
+};
+
+// 奥・中間・手前の3層。奥ほど小さく薄くし、ぼかす。層ごとに別々の速さでゆっくり揺らす
+const layers = [
+  {
+    count: 18,
+    size: 2,
+    drift: "0 0; 14 -10; 0 0",
+    duration: "22s",
+    lineClass: "stroke-cyan-500/20",
+    nodeClass: "fill-cyan-400/50",
+    blur: true,
+  },
+  {
+    count: 16,
+    size: 3,
+    drift: "0 0; -12 8; 0 0",
+    duration: "18s",
+    lineClass: "stroke-cyan-500/30",
+    nodeClass: "fill-cyan-500/70",
+    blur: false,
+  },
+  {
+    count: 10,
+    size: 4.5,
+    drift: "0 0; 10 12; 0 0",
+    duration: "14s",
+    lineClass: "stroke-cyan-600/40",
+    nodeClass: "fill-cyan-600",
+    blur: false,
+  },
+].map((layer) => {
+  // 右側ほど点が多くなるように散らす
+  const points: Point[] = Array.from({ length: layer.count }, () => ({
+    x: round(120 + 700 * Math.sqrt(random())),
+    y: round(-40 + 780 * random()),
+    r: round(layer.size * (0.7 + random() * 0.6)),
+  }));
+  return { ...layer, points, lines: connect(points) };
+});
+
+const front = layers[2];
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 800 700"
+  preserveAspectRatio="xMaxYMid slice"
+  class="h-full w-full"
+  aria-hidden="true"
+  data-hero-network
+>
+  <defs>
+    <filter id="hero-network-blur">
+      <feGaussianBlur stdDeviation="2.5" />
+    </filter>
+  </defs>
+
+  {
+    layers.map((layer) => (
+      <g filter={layer.blur ? "url(#hero-network-blur)" : undefined}>
+        <animateTransform
+          attributeName="transform"
+          type="translate"
+          values={layer.drift}
+          dur={layer.duration}
+          repeatCount="indefinite"
+        />
+        {layer.lines.map((line) => (
+          <line {...line} stroke-width="1" class={layer.lineClass} />
+        ))}
+        {layer.points.map((point) => (
+          <circle cx={point.x} cy={point.y} r={point.r} class={layer.nodeClass} />
+        ))}
+      </g>
+    ))
+  }
+
+  <!-- 手前の層の点のまわりに、ゆっくり広がる光の輪を付ける。1つだけ黄色にする -->
+  <g>
+    <animateTransform
+      attributeName="transform"
+      type="translate"
+      values={front.drift}
+      dur={front.duration}
+      repeatCount="indefinite"
+    />
+    {
+      front.points.slice(0, 4).map((point, i) => (
+        <circle
+          cx={point.x}
+          cy={point.y}
+          r={point.r * 3}
+          stroke-width="1"
+          class={i === 0 ? "fill-yellow-400/20 stroke-yellow-400/60" : "fill-cyan-400/10 stroke-cyan-400/40"}
+        >
+          <animate
+            attributeName="r"
+            values={`${point.r * 2};${point.r * 4};${point.r * 2}`}
+            dur="4s"
+            begin={`${i}s`}
+            repeatCount="indefinite"
+          />
+        </circle>
+      ))
+    }
+    <circle cx={front.points[0].x} cy={front.points[0].y} r={front.points[0].r} class="fill-yellow-400" />
+  </g>
+</svg>
+
+<script is:inline>
+  // 動きを減らす設定の環境では、網目の揺れを止める
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelector("[data-hero-network]")?.pauseAnimations();
+  }
+</script>

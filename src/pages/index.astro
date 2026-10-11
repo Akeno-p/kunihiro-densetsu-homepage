@@ -1,0 +1,228 @@
+---
+import HeroNetwork from "../components/HeroNetwork.astro";
+import Icon from "../components/Icon.astro";
+import CableDivider from "../components/CableDivider.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { company } from "../data/company";
+import { services } from "../data/services";
+import { works } from "../data/works";
+
+// 強み（private/company-info.md の会社の強み・特徴 7項目を 4つにまとめたもの）
+const strengths = [
+  {
+    icon: "factory",
+    title: "大規模現場の実績",
+    text: "大規模な現場での施工実績があります。プラント物件・箱物件のどちらにも対応します。",
+  },
+  {
+    icon: "bolt",
+    title: "幅広い工事に対応",
+    text: "電気設備工事に加えて、電気計装工事、LED工事、LAN工事・カメラ工事にも対応します。",
+  },
+  {
+    icon: "pin",
+    title: "広い対応エリア",
+    text: "広島を拠点に、中国地方・九州全域を中心として全国の現場に対応します。",
+  },
+  {
+    icon: "shield",
+    title: "安全管理の徹底",
+    text: "どの現場でも、安全管理を徹底して工事を進めています。",
+  },
+] as const;
+
+// 採用情報に並べる項目
+const recruitPoints = [
+  { label: "仕事内容", value: "電気設備工事・通信設備工事・現場応援" },
+  { label: "現場", value: "発電所や老人ホームなど" },
+  { label: "当社の保有資格", value: "第一種電気工事・第二種電気工事 ほか" },
+];
+---
+
+<BaseLayout
+  title="広島の電気設備工事・通信設備工事"
+  description="広島市中区の電気工事会社、株式会社 國弘電設のホームページです。電気設備工事・通信設備工事を手がけ、中国地方・九州全域を中心に全国の現場に対応しています。"
+>
+  <!-- メインビジュアル -->
+  <section class="relative overflow-hidden bg-linear-to-br from-white via-white to-cyan-50">
+    <div
+      class="pointer-events-none absolute inset-y-0 right-0 w-full opacity-50 md:w-2/3 md:opacity-100"
+      data-reveal="fade"
+    >
+      <HeroNetwork />
+    </div>
+    <div class="relative mx-auto max-w-6xl px-5 pt-20 pb-24 md:px-8 md:pt-32 md:pb-36">
+      <h1
+        class="text-4xl leading-normal font-medium tracking-widest sm:text-6xl sm:leading-normal lg:text-7xl lg:leading-normal"
+      >
+        <span class="block" data-reveal data-reveal-delay="1">電気をつなぐ。</span>
+        <span class="block" data-reveal data-reveal-delay="2">現場を支える。</span>
+      </h1>
+      <p class="mt-6 text-sm tracking-widest text-cyan-700" data-reveal data-reveal-delay="3">
+        Connecting power, supporting every site.
+      </p>
+
+      <div class="mt-16 grid gap-12 md:mt-24 md:grid-cols-12">
+        <div class="md:col-span-6 md:col-start-7" data-reveal data-reveal-delay="4">
+          <p class="leading-loose">
+            電気設備工事・通信設備工事の{company.name}です。中国地方・九州全域を中心に、全国の現場に対応しています。
+          </p>
+          <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <a
+              href="/contact"
+              class="rounded-full bg-cyan-950 px-7 py-3.5 text-sm font-medium tracking-wider text-white hover:bg-cyan-800"
+            >
+              お問い合わせ
+            </a>
+            <a
+              href="/service"
+              class="text-sm font-medium tracking-wider underline decoration-cyan-950/30 underline-offset-8 hover:decoration-cyan-950"
+            >
+              事業内容を見る
+            </a>
+          </div>
+        </div>
+
+        <a
+          href="/recruit"
+          class="flex items-center justify-between gap-6 self-end border-y border-cyan-950/15 py-5 md:col-span-5 md:row-start-1"
+          data-reveal="left"
+          data-reveal-delay="4"
+        >
+          <span>
+            <span class="block text-xs tracking-widest text-cyan-700">Recruit</span>
+            <span class="mt-1 block font-medium tracking-wider">スタッフ募集中</span>
+          </span>
+          <span class="grid size-10 shrink-0 place-items-center rounded-full bg-yellow-400">
+            <Icon name="chevron-right" class="size-4" />
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- メインビジュアルと強みの区切り線 -->
+  <CableDivider />
+
+  <!-- 強み（区切り線の端子は、このセクションが画面の中央に来たところで止まる） -->
+  <section data-cable-target>
+    <div class="mx-auto max-w-6xl px-5 pt-12 pb-24 md:px-8 md:pt-16 md:pb-36">
+      <SectionHeading label="Strengths" title="國弘電設の強み" />
+      <div class="mt-12 grid gap-x-16 gap-y-14 md:mt-16 md:grid-cols-2">
+        {
+          strengths.map((strength, index) => (
+            <div data-reveal data-reveal-delay={String((index % 2) + 1)}>
+              <span data-reveal="line" class="block h-px bg-cyan-950/15" aria-hidden="true" />
+              <Icon name={strength.icon} class="mt-8 size-7 text-cyan-600" />
+              <h3 class="mt-6 text-xl font-medium tracking-wider md:text-2xl">{strength.title}</h3>
+              <p class="mt-4 leading-loose">{strength.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 事業内容 -->
+  <section class="bg-slate-50">
+    <div class="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-36">
+      <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+        <SectionHeading label="Service" title="事業内容" />
+        <a
+          href="/service"
+          class="w-fit text-sm font-medium tracking-wider underline decoration-cyan-950/30 underline-offset-8 hover:decoration-cyan-950"
+        >
+          事業内容を詳しく見る
+        </a>
+      </div>
+      <p class="mt-8 max-w-2xl leading-loose" data-reveal data-reveal-delay="1">
+        電気工事業務全般と、それに付随する作業に対応しています。
+      </p>
+      <ul class="mt-12 border-t border-cyan-950/15 md:mt-16">
+        {
+          services.map((service, index) => (
+            <li
+              class="grid gap-6 border-b border-cyan-950/15 py-10 md:grid-cols-12 md:gap-8"
+              data-reveal
+              data-reveal-delay={String(index + 1)}
+            >
+              <div class="flex items-center gap-4 md:col-span-5">
+                <Icon name={service.icon} class="size-7 shrink-0 text-cyan-600" />
+                <h3 class="text-xl font-medium tracking-wider md:text-2xl">{service.name}</h3>
+              </div>
+              <div class="md:col-span-7">
+                <p class="leading-loose">{service.description}</p>
+                {service.items.length > 0 && (
+                  <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm tracking-wider">
+                    {service.items.map((item) => (
+                      <li class="border-l-2 border-cyan-400 pl-3">{item}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 施工実績 -->
+  <section>
+    <div class="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-36">
+      <SectionHeading label="Works" title="施工実績" />
+      <ul class="mt-12 border-t border-cyan-950/15 md:mt-16">
+        {
+          works.map((work, index) => (
+            <li
+              class="flex flex-col gap-2 border-b border-cyan-950/15 py-6 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+              data-reveal
+              data-reveal-delay={String(index + 1)}
+            >
+              <span class="text-lg font-medium tracking-wider md:text-xl">{work.name}</span>
+              <span class="text-sm tracking-wider text-cyan-700">{work.category}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 採用情報 -->
+  <section class="bg-cyan-950 text-white">
+    <div class="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-36">
+      <SectionHeading label="Recruit" title="一緒に働く仲間を募集しています" tone="dark" />
+      <div class="mt-12 grid gap-12 md:mt-16 md:grid-cols-12">
+        <div class="md:col-span-6" data-reveal data-reveal-delay="1">
+          <p class="leading-loose">
+            國弘電設では、ともに現場で働く仲間を募集しています。発電所や老人ホームなど、さまざまな現場で電気設備・通信設備の工事に携わることができます。
+          </p>
+          <a
+            href="/recruit"
+            class="mt-10 inline-flex items-center gap-4 rounded-full bg-yellow-400 py-2 pr-2 pl-7 text-sm font-medium tracking-wider text-cyan-950 hover:bg-yellow-300"
+          >
+            採用情報を見る
+            <span class="grid size-9 place-items-center rounded-full bg-cyan-950 text-white">
+              <Icon name="chevron-right" class="size-4" />
+            </span>
+          </a>
+        </div>
+        <dl
+          class="divide-y divide-white/15 border-y border-white/15 text-sm leading-relaxed md:col-span-5 md:col-start-8"
+          data-reveal
+          data-reveal-delay="2"
+        >
+          {
+            recruitPoints.map((item) => (
+              <div class="flex gap-6 py-4">
+                <dt class="w-28 shrink-0 tracking-wider text-cyan-200">{item.label}</dt>
+                <dd>{item.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

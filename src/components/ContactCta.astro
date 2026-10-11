@@ -1,0 +1,46 @@
+---
+import SectionHeading from "./SectionHeading.astro";
+import { company, mailHref, phoneHref } from "../data/company";
+---
+
+<section aria-labelledby="contact-heading">
+  <div class="mx-auto grid max-w-6xl gap-12 px-5 py-24 md:grid-cols-12 md:px-8 md:py-36">
+    <div class="md:col-span-5">
+      <SectionHeading id="contact-heading" label="Contact" title="お問い合わせ" />
+      <p class="mt-8 leading-loose" data-reveal data-reveal-delay="1">
+        工事のご依頼・ご相談は、お電話またはメールでお問い合わせください。採用についてのお問い合わせも受け付けています。
+      </p>
+      <p class="mt-4 text-sm leading-loose" data-reveal data-reveal-delay="2">対応エリア：{company.serviceArea}</p>
+    </div>
+
+    <dl
+      class="self-end border-t border-cyan-950/15 md:col-span-6 md:col-start-7"
+      data-reveal
+      data-reveal-delay="2"
+    >
+      <div class="border-b border-cyan-950/15 py-8">
+        <dt class="text-xs tracking-widest text-cyan-700">お電話</dt>
+        <dd class="mt-3">
+          <a
+            href={phoneHref}
+            class="text-3xl font-medium tracking-wider hover:opacity-60 md:text-4xl"
+          >
+            {company.phone}
+          </a>
+          <span class="mt-2 block text-sm tracking-wider">営業時間 {company.businessHours}</span>
+        </dd>
+      </div>
+      <div class="border-b border-cyan-950/15 py-8">
+        <dt class="text-xs tracking-widest text-cyan-700">メール</dt>
+        <dd class="mt-3">
+          <a
+            href={mailHref}
+            class="text-lg font-medium tracking-wider break-all hover:opacity-60 md:text-xl"
+          >
+            {company.email}
+          </a>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</section>

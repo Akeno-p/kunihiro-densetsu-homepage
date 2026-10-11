@@ -1,0 +1,26 @@
+---
+// セクションの見出し（英語の小見出し＋日本語の見出し）
+// 見出しの文字色は、置かれた場所の文字色をそのまま引き継ぐ
+interface Props {
+  label: string;
+  title: string;
+  id?: string;
+  tone?: "light" | "dark";
+}
+
+const { label, title, id, tone = "light" } = Astro.props;
+---
+
+<div data-reveal="left">
+  <p
+    class:list={[
+      "text-xs tracking-widest",
+      tone === "dark" ? "text-cyan-200" : "text-cyan-700",
+    ]}
+  >
+    {label}
+  </p>
+  <h2 id={id} class="mt-4 text-3xl leading-snug font-medium tracking-wider md:text-4xl">
+    {title}
+  </h2>
+</div>

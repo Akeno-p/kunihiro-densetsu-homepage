@@ -1,0 +1,122 @@
+---
+import Icon from "./Icon.astro";
+import { company, phoneHref } from "../data/company";
+import { navigation } from "../data/navigation";
+
+const currentPath = Astro.url.pathname;
+const isCurrent = (href: string) =>
+  href === "/" ? currentPath === "/" : currentPath.startsWith(href);
+
+const links = navigation.filter((item) => !item.button);
+const buttons = navigation.filter((item) => item.button);
+---
+
+<header class="sticky top-0 z-50 border-b border-cyan-950/10 bg-white/90 backdrop-blur-md">
+  <div
+    class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 md:h-20 md:px-8"
+  >
+    <a href="/" class="flex items-center gap-3">
+      <img src="/logo.svg" alt="" width="32" height="24" class="h-6 w-auto" />
+      <span class="text-sm font-medium tracking-wider md:text-base">{company.name}</span>
+    </a>
+
+    <!-- PC表示 -->
+    <div class="hidden items-center gap-8 lg:flex">
+      <nav aria-label="メインメニュー">
+        <ul class="flex items-center gap-8 text-sm tracking-wider">
+          {
+            links.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={isCurrent(item.href) ? "page" : undefined}
+                  class:list={[
+                    "py-2 hover:opacity-60",
+                    isCurrent(item.href) &&
+                      "underline decoration-cyan-500 decoration-2 underline-offset-8",
+                  ]}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <a href={phoneHref} class="hidden text-right leading-tight hover:opacity-60 xl:block">
+        <span class="block text-sm font-medium tracking-wider">{company.phone}</span>
+        <span class="mt-1 block text-xs tracking-wider">営業時間 {company.businessHours}</span>
+      </a>
+      <div class="flex items-center gap-2">
+        {
+          buttons.map((item) => (
+            <a
+              href={item.href}
+              class:list={[
+                "rounded-full px-5 py-2.5 text-sm font-medium tracking-wider",
+                item.button === "solid"
+                  ? "bg-cyan-950 text-white hover:bg-cyan-800"
+                  : "ring-1 ring-cyan-950/20 hover:ring-cyan-950/60",
+              ]}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- スマホ表示 -->
+    <button
+      type="button"
+      class="group grid size-10 place-items-center rounded-full ring-1 ring-cyan-950/15 lg:hidden"
+      aria-label="メニュー"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      data-menu-button
+    >
+      <Icon name="menu" class="size-5 group-aria-expanded:hidden" />
+      <Icon name="close" class="hidden size-5 group-aria-expanded:block" />
+    </button>
+  </div>
+
+  <div id="mobile-menu" class="hidden border-t border-cyan-950/10 lg:hidden">
+    <nav aria-label="メインメニュー" class="mx-auto max-w-6xl px-5 pt-2 pb-8">
+      <ul class="divide-y divide-cyan-950/10 tracking-wider">
+        {
+          navigation.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isCurrent(item.href) ? "page" : undefined}
+                class="block py-4"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a
+        href={phoneHref}
+        class="mt-4 flex items-center justify-center gap-3 rounded-full bg-cyan-950 py-3.5 text-white"
+      >
+        <Icon name="phone" class="size-4" />
+        <span class="font-medium tracking-wider">{company.phone}</span>
+        <span class="text-xs">営業時間 {company.businessHours}</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // スマホ表示のメニューの開閉
+  const menuButton = document.querySelector<HTMLButtonElement>("[data-menu-button]");
+  const menu = document.getElementById("mobile-menu");
+
+  menuButton?.addEventListener("click", () => {
+    const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+    menuButton.setAttribute("aria-expanded", String(!isOpen));
+    menu?.classList.toggle("hidden", isOpen);
+  });
+</script>
