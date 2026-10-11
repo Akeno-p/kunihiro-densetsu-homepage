@@ -3,3 +3,8 @@
 
 # mac OS の生成物
 .DS_Store
+
+# 依存パッケージ・ビルド結果・自動生成ファイル
+node_modules/
+dist/
+.astro/
