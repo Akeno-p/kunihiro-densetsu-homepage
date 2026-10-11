@@ -1,0 +1,5 @@
+# 個人的なファイルの配置場所
+/private
+
+# mac OS の生成物
+.DS_Store
