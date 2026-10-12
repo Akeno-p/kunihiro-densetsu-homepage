@@ -1,0 +1,48 @@
+---
+// 下層ページの見出しの帯（パンくずリスト・英語の小見出し・ページ名・リード文）
+// 背景はトップページのメインビジュアルと同じグラデーションと網目のグラフィック
+import HeroNetwork from "./HeroNetwork.astro";
+
+interface Props {
+  label: string;
+  title: string;
+  lead?: string;
+}
+
+const { label, title, lead } = Astro.props;
+---
+
+<section class="relative overflow-hidden bg-linear-to-br from-white via-white to-cyan-50">
+  <div
+    class="pointer-events-none absolute inset-y-0 right-0 w-full opacity-40 md:w-1/2 md:opacity-70"
+    data-reveal="fade"
+  >
+    <HeroNetwork />
+  </div>
+  <div class="relative mx-auto max-w-6xl px-5 pt-10 pb-16 md:px-8 md:pt-14 md:pb-24">
+    <nav aria-label="パンくずリスト">
+      <ol class="flex items-center gap-2 text-xs tracking-wider">
+        <li><a href="/" class="hover:opacity-60">ホーム</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page">{title}</li>
+      </ol>
+    </nav>
+    <p class="mt-14 text-xs tracking-widest text-cyan-700 md:mt-20" data-reveal="left">
+      {label}
+    </p>
+    <h1
+      class="mt-4 text-4xl leading-snug font-medium tracking-widest md:text-6xl md:leading-snug"
+      data-reveal
+      data-reveal-delay="1"
+    >
+      {title}
+    </h1>
+    {
+      lead && (
+        <p class="mt-8 max-w-2xl leading-loose" data-reveal data-reveal-delay="2">
+          {lead}
+        </p>
+      )
+    }
+  </div>
+</section>

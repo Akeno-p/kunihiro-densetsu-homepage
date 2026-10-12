@@ -1,0 +1,77 @@
+---
+import CableDivider from "../components/CableDivider.astro";
+import PageHeader from "../components/PageHeader.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { company } from "../data/company";
+
+const fullAddress = `〒${company.postalCode} ${company.address}`;
+
+// 会社概要の表（private/company-info.md の会社概要より）
+const profile = [
+  { label: "会社名", value: [company.name] },
+  { label: "代表者名", value: [company.representative] },
+  { label: "所在地", value: [fullAddress] },
+  { label: "設立", value: [company.established] },
+  { label: "建設業許可", value: [company.license] },
+  { label: "許可業種", value: [company.licenseType] },
+  { label: "保有資格", value: [`${company.qualifications.join("、")} ほか`] },
+  { label: "在籍人数", value: [company.employees] },
+  { label: "事業内容", value: company.business },
+  { label: "営業時間", value: [company.businessHours] },
+  { label: "対応エリア", value: [company.serviceArea] },
+];
+
+// 地図（Google マップの埋め込み）
+const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(company.address)}&output=embed`;
+---
+
+<BaseLayout
+  title="会社概要"
+  description="株式会社 國弘電設の会社概要です。広島県広島市中区の電気工事会社で、建設業許可（電気工事業）を受けています。"
+>
+  <PageHeader label="Company" title="会社概要" />
+
+  <CableDivider />
+
+  <!-- 会社概要（区切り線の端子は、このセクションが画面の中央に来たところで止まる） -->
+  <section data-cable-target>
+    <div class="mx-auto max-w-6xl px-5 pt-12 pb-24 md:px-8 md:pt-16 md:pb-36">
+      <SectionHeading label="Profile" title="会社情報" />
+      <dl class="mt-12 border-t border-cyan-950/15 md:mt-16" data-reveal data-reveal-delay="1">
+        {
+          profile.map((row) => (
+            <div class="grid gap-2 border-b border-cyan-950/15 py-6 md:grid-cols-12 md:gap-8">
+              <dt class="text-sm tracking-wider text-cyan-700 md:col-span-3">{row.label}</dt>
+              <dd class="leading-relaxed tracking-wide md:col-span-9">
+                {row.value.map((line) => (
+                  <span class="block">{line}</span>
+                ))}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- アクセス -->
+  <section class="bg-slate-50">
+    <div class="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-36">
+      <SectionHeading label="Access" title="アクセス" />
+      <p class="mt-12 tracking-wide md:mt-16" data-reveal data-reveal-delay="1">{fullAddress}</p>
+      <div
+        class="mt-8 aspect-4/3 overflow-hidden rounded-2xl ring-1 ring-cyan-950/10 md:aspect-video"
+        data-reveal
+        data-reveal-delay="2"
+      >
+        <iframe
+          src={mapSrc}
+          title={`${company.name}の地図`}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          class="h-full w-full border-0"></iframe>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
