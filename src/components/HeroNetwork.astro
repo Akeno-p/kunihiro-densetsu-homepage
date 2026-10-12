@@ -131,8 +131,18 @@ const front = layers[2];
 </svg>
 
 <script is:inline>
-  // 動きを減らす設定の環境では、網目の揺れを止める
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    document.querySelector("[data-hero-network]")?.pauseAnimations();
-  }
+  // 動きを減らす設定の環境と、スマホ幅（Tailwind の md 未満）の画面では、網目の揺れを止める
+  // （スマホではぼかしのかかった図形を動かし続ける負担が大きく、ほかの動きがカクつくため）
+  (() => {
+    const network = document.querySelector("[data-hero-network]");
+    if (!network) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const smallScreen = window.matchMedia("(width < 48rem)");
+    const update = () => {
+      if (reduceMotion.matches || smallScreen.matches) network.pauseAnimations();
+      else network.unpauseAnimations();
+    };
+    update();
+    smallScreen.addEventListener("change", update);
+  })();
 </script>

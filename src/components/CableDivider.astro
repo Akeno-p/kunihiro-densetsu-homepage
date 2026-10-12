@@ -35,16 +35,20 @@
     const radius = 15.5; // 角丸（rounded-2xl = 16px）の、線の中心を通る半径
     const corner = radius + 0.5;
     let target = null;
-    let size = null; // 線の形と終点の位置（読み込み時・画面サイズが変わったときに測る）
+    let size = null; // 線の形と終点の位置（読み込み時・画面の幅が変わったときに測る）
 
+    // 画面の高さには、スマホのアドレスバーの伸び縮みで変わらない clientHeight を使う
+    // （window.innerHeight はスクロール中に変わり、終点の位置が飛んでしまうため）
     const measure = () => {
       const rect = box.getBoundingClientRect();
+      const viewport = document.documentElement;
       target ??= document.querySelector("[data-cable-target]");
       size = {
-        startX: document.documentElement.clientWidth - rect.left,
+        width: viewport.clientWidth,
+        startX: viewport.clientWidth - rect.left,
         height: rect.height,
         end: target
-          ? target.getBoundingClientRect().top + window.scrollY - window.innerHeight / 2
+          ? target.getBoundingClientRect().top + window.scrollY - viewport.clientHeight / 2
           : null,
       };
     };
@@ -83,15 +87,24 @@
 
     // 端子は、スクロール位置から決まる目標（goal）を毎フレーム少しずつ追いかける
     // スクロールが飛び飛びに動いても、端子はなめらかに動く
+    // 近づく速さは「1コマ（約16.7ミリ秒）で残りの12%」。経過時間で換算するので、コマ落ちしても速さは変わらない
     let current = 0;
     let goal = 0;
     let frame = 0;
+    let lastTime = 0;
 
-    const render = () => {
-      current += (goal - current) * 0.12;
+    const render = (time) => {
+      const elapsed = lastTime ? Math.min(time - lastTime, 100) : 16.7;
+      lastTime = time;
+      current += (goal - current) * (1 - Math.pow(1 - 0.12, elapsed / 16.7));
       if (Math.abs(goal - current) < 0.0005) current = goal;
       place(current);
-      frame = current === goal ? 0 : requestAnimationFrame(render);
+      if (current === goal) {
+        frame = 0;
+        lastTime = 0;
+      } else {
+        frame = requestAnimationFrame(render);
+      }
     };
 
     const follow = () => {
@@ -109,6 +122,7 @@
     jump();
     window.addEventListener("scroll", follow, { passive: true });
     window.addEventListener("resize", () => {
+      if (document.documentElement.clientWidth === size.width) return;
       measure();
       follow();
     });
