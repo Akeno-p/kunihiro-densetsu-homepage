@@ -1,0 +1,73 @@
+---
+import CableDivider from "../components/CableDivider.astro";
+import Icon from "../components/Icon.astro";
+import PageHeader from "../components/PageHeader.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { company, mailHref, phoneHref } from "../data/company";
+---
+
+<BaseLayout
+  title="お問い合わせ"
+  description="株式会社 國弘電設へのお問い合わせ先です。工事のご依頼・ご相談、採用についてのお問い合わせを、お電話またはメールで受け付けています。"
+  showContactCta={false}
+>
+  <PageHeader
+    label="Contact"
+    title="お問い合わせ"
+    lead="工事のご依頼・ご相談、採用についてのお問い合わせは、お電話またはメールで受け付けています。"
+  />
+
+  <CableDivider />
+
+  <!-- 連絡先（区切り線の端子は、このセクションが画面の中央に来たところで止まる） -->
+  <section data-cable-target>
+    <div class="mx-auto max-w-6xl px-5 pt-12 pb-24 md:px-8 md:pt-16 md:pb-36">
+      <div class="grid border-t border-cyan-950/15 md:grid-cols-2">
+        <div
+          class="border-b border-cyan-950/15 py-10 md:border-r md:py-14 md:pr-12"
+          data-reveal
+          data-reveal-delay="1"
+        >
+          <p class="flex items-center gap-3 text-xs tracking-widest text-cyan-700">
+            <Icon name="phone" class="size-4" />
+            お電話
+          </p>
+          <a
+            href={phoneHref}
+            class="mt-6 block text-3xl font-medium tracking-wider hover:opacity-60 md:text-5xl"
+          >
+            {company.phone}
+          </a>
+          <p class="mt-4 text-sm tracking-wider">営業時間 {company.businessHours}</p>
+        </div>
+        <div
+          class="border-b border-cyan-950/15 py-10 md:py-14 md:pl-12"
+          data-reveal
+          data-reveal-delay="2"
+        >
+          <p class="flex items-center gap-3 text-xs tracking-widest text-cyan-700">
+            <Icon name="mail" class="size-4" />
+            メール
+          </p>
+          <a
+            href={mailHref}
+            class="mt-6 block text-xl font-medium tracking-wider break-all hover:opacity-60 md:text-2xl"
+          >
+            {company.email}
+          </a>
+        </div>
+      </div>
+
+      <dl class="mt-12 grid gap-6 text-sm md:grid-cols-2" data-reveal data-reveal-delay="3">
+        <div class="flex gap-6">
+          <dt class="w-20 shrink-0 tracking-wider text-cyan-700">対応エリア</dt>
+          <dd class="leading-relaxed">{company.serviceArea}</dd>
+        </div>
+        <div class="flex gap-6">
+          <dt class="w-20 shrink-0 tracking-wider text-cyan-700">所在地</dt>
+          <dd class="leading-relaxed">〒{company.postalCode} {company.address}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+</BaseLayout>

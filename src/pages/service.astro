@@ -1,0 +1,98 @@
+---
+import CableDivider from "../components/CableDivider.astro";
+import Icon from "../components/Icon.astro";
+import PageHeader from "../components/PageHeader.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { services } from "../data/services";
+import { works } from "../data/works";
+---
+
+<BaseLayout
+  title="事業内容"
+  description="株式会社 國弘電設の事業内容です。電気設備工事・通信設備工事・現場応援・常用工事を手がけ、中国地方・九州全域を中心に全国の現場に対応しています。"
+>
+  <PageHeader
+    label="Service"
+    title="事業内容"
+    lead="電気工事業務全般と、それに付随する作業に対応しています。"
+  />
+
+  <CableDivider />
+
+  <!-- サービス（区切り線の端子は、このセクションが画面の中央に来たところで止まる） -->
+  <section data-cable-target>
+    <div class="mx-auto max-w-6xl px-5 pt-12 pb-24 md:px-8 md:pt-16 md:pb-36">
+      <SectionHeading label="Services" title="対応している工事" />
+      <ul class="mt-12 border-t border-cyan-950/15 md:mt-16">
+        {
+          services.map((service, index) => (
+            <li
+              class="grid gap-6 border-b border-cyan-950/15 py-12 md:grid-cols-12 md:gap-8 md:py-16"
+              data-reveal
+              data-reveal-delay={String(index + 1)}
+            >
+              <div class="flex items-center gap-4 md:col-span-5 md:items-start">
+                <Icon name={service.icon} class="size-8 shrink-0 text-cyan-600" />
+                <h3 class="text-2xl font-medium tracking-wider md:text-3xl">{service.name}</h3>
+              </div>
+              <div class="md:col-span-7">
+                <p class="leading-loose md:text-lg md:leading-loose">{service.description}</p>
+                {service.items.length > 0 && (
+                  <div class="mt-8">
+                    <p class="text-xs tracking-widest text-cyan-700">対応工事</p>
+                    <ul class="mt-4 grid gap-3 text-sm tracking-wider sm:grid-cols-2">
+                      {service.items.map((item) => (
+                        <li class="border-l-2 border-cyan-400 pl-3">{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 施工実績 -->
+  <section class="bg-slate-50">
+    <div class="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-36">
+      <SectionHeading label="Works" title="施工実績" />
+      <ul class="mt-12 border-t border-cyan-950/15 md:mt-16">
+        {
+          works.map((work, index) => (
+            <li
+              class="flex flex-col gap-2 border-b border-cyan-950/15 py-6 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+              data-reveal
+              data-reveal-delay={String(index + 1)}
+            >
+              <span class="text-lg font-medium tracking-wider md:text-xl">{work.name}</span>
+              <span class="text-sm tracking-wider text-cyan-700">{work.category}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 対応エリア -->
+  <section>
+    <div class="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-36">
+      <SectionHeading label="Area" title="対応エリア" />
+      <div class="mt-12 grid gap-10 md:mt-16 md:grid-cols-12 md:items-end">
+        <p
+          class="text-6xl font-medium tracking-widest md:col-span-5 md:text-8xl"
+          data-reveal
+          data-reveal-delay="1"
+        >
+          全国
+        </p>
+        <p class="leading-loose md:col-span-7 md:text-lg md:leading-loose" data-reveal data-reveal-delay="2">
+          広島を拠点に、中国地方・九州全域を中心として全国の現場に対応します。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
