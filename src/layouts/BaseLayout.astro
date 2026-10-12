@@ -6,13 +6,12 @@ import { company } from "../data/company";
 import "../styles/global.css";
 
 interface Props {
-  title: string;
   description: string;
   // お問い合わせページなど、共通のお問い合わせ欄が不要なページでは false にする
   showContactCta?: boolean;
 }
 
-const { title, description, showContactCta = true } = Astro.props;
+const { description, showContactCta = true } = Astro.props;
 ---
 
 <!doctype html>
@@ -20,7 +19,8 @@ const { title, description, showContactCta = true } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{`${title}｜${company.name}`}</title>
+    <!-- タブに表示する名前は、どのページでも同じにする -->
+    <title>{`${company.name} HP`}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/png" href="/favicon.png" />
   </head>
