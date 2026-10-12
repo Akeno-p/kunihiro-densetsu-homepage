@@ -85,7 +85,7 @@ const recruitPoints = [
         </div>
 
         <a
-          href="/recruit"
+          href="#recruit"
           class="flex items-center justify-between gap-6 self-end border-y border-cyan-950/15 py-5 md:col-span-5 md:row-start-1"
           data-reveal="left"
           data-reveal-delay="4"
@@ -189,8 +189,8 @@ const recruitPoints = [
     </div>
   </section>
 
-  <!-- 採用情報 -->
-  <section class="bg-cyan-950 text-white">
+  <!-- 採用情報（採用の詳しい情報がないため、お問い合わせへ案内する） -->
+  <section id="recruit" class="scroll-mt-16 bg-cyan-950 text-white md:scroll-mt-20">
     <div class="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-36">
       <SectionHeading label="Recruit" title="一緒に働く仲間を募集しています" tone="dark" />
       <div class="mt-12 grid gap-12 md:mt-16 md:grid-cols-12">
@@ -198,11 +198,14 @@ const recruitPoints = [
           <p class="leading-loose">
             國弘電設では、ともに現場で働く仲間を募集しています。発電所や老人ホームなど、さまざまな現場で電気設備・通信設備の工事に携わることができます。
           </p>
+          <p class="mt-4 leading-loose">
+            一緒に働きたい方は、お電話またはメールでお気軽にお問い合わせください。
+          </p>
           <a
-            href="/recruit"
+            href="/contact"
             class="mt-10 inline-flex items-center gap-4 rounded-full bg-yellow-400 py-2 pr-2 pl-7 text-sm font-medium tracking-wider text-cyan-950 hover:bg-yellow-300"
           >
-            採用情報を見る
+            お問い合わせ
             <span class="grid size-9 place-items-center rounded-full bg-cyan-950 text-white">
               <Icon name="chevron-right" class="size-4" />
             </span>

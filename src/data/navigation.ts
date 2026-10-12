@@ -10,6 +10,6 @@ export const navigation: NavigationItem[] = [
   { label: "ホーム", href: "/" },
   { label: "事業内容", href: "/service" },
   { label: "会社概要", href: "/company" },
-  { label: "採用情報", href: "/recruit", button: "outline" },
+  { label: "採用情報", href: "/#recruit", button: "outline" },
   { label: "お問い合わせ", href: "/contact", button: "solid" },
 ];
