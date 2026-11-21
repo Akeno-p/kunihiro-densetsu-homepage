@@ -3,7 +3,9 @@ import CableDivider from "../components/CableDivider.astro";
 import PageHeader from "../components/PageHeader.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { Image } from "astro:assets";
 import { company } from "../data/company";
+import presidentPhoto from "../assets/images/president.jpg";
 
 const fullAddress = `〒${company.postalCode} ${company.address}`;
 
@@ -22,6 +24,14 @@ const profile = [
   { label: "対応エリア", value: [company.serviceArea] },
 ];
 
+// 代表挨拶の文章
+// ※ 仮の文章（サイトに載せている会社の情報をもとに作成）。本人の言葉に差し替えること
+const message = [
+  "2021年の創業以来、電気設備工事・通信設備工事を通じて、広島から中国地方・九州全域、そして全国の現場を支えてきました。",
+  "電気は、建物や設備が動くための土台です。どんなに小さな工事でも安全と品質を第一に考え、一つひとつの現場に丁寧に向き合っています。",
+  "これからも「國弘電設に任せてよかった」と言っていただけるよう、社員一同で努めてまいります。",
+];
+
 // 地図（Google マップの埋め込み）
 const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(company.address)}&output=embed`;
 ---
@@ -33,9 +43,34 @@ const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(company.addre
 
   <CableDivider />
 
-  <!-- 会社概要（区切り線の端子は、このセクションが画面の中央に来たところで止まる） -->
+  <!-- 代表挨拶（区切り線の端子は、このセクションに向かって進む。終点に着く位置は CableDivider を参照） -->
   <section data-cable-target>
     <div class="mx-auto max-w-6xl px-5 pt-12 pb-24 md:px-8 md:pt-16 md:pb-36">
+      <SectionHeading label="Message" title="代表挨拶" />
+      <div class="mt-12 grid gap-12 md:mt-16 md:grid-cols-12 md:items-center md:gap-8">
+        <div class="md:col-span-5" data-reveal data-reveal-delay="1">
+          <Image
+            src={presidentPhoto}
+            alt={`代表取締役 ${company.representative}`}
+            widths={[480, 720, 960]}
+            sizes="(min-width: 768px) 440px, 100vw"
+            class="aspect-3/4 w-full rounded-2xl object-cover ring-1 ring-cyan-950/10"
+          />
+        </div>
+        <div class="md:col-span-6 md:col-start-7" data-reveal data-reveal-delay="2">
+          {message.map((paragraph) => <p class="mt-6 leading-loose first:mt-0">{paragraph}</p>)}
+          <p class="mt-10 flex items-baseline gap-4 border-t border-cyan-950/15 pt-6">
+            <span class="text-sm tracking-wider text-cyan-700">代表取締役</span>
+            <span class="text-xl font-medium tracking-widest">{company.representative}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 会社概要 -->
+  <section class="bg-slate-50">
+    <div class="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-36">
       <SectionHeading label="Profile" title="会社情報" />
       <dl class="mt-12 border-t border-cyan-950/15 md:mt-16" data-reveal data-reveal-delay="1">
         {
@@ -55,7 +90,7 @@ const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(company.addre
   </section>
 
   <!-- アクセス -->
-  <section class="bg-slate-50">
+  <section>
     <div class="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-36">
       <SectionHeading label="Access" title="アクセス" />
       <p class="mt-12 tracking-wide md:mt-16" data-reveal data-reveal-delay="1">{fullAddress}</p>

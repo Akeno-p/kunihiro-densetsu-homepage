@@ -3,6 +3,7 @@
 // 画面の右端から来た線がコンテンツの左端で下へ曲がり、次のセクションの見出しの真上で止まる
 // 線の先の端子（点）は、スクロールに合わせて右端から線の上を進み、
 // data-cable-target を付けた要素（次のセクション）の上端が画面の中央に来たところで終点に着く
+// （見出しの帯が短いページでは、線が固定ヘッダーの下に隠れるところで終点に着く）
 ---
 
 <div class="overflow-x-clip" aria-hidden="true">
@@ -39,16 +40,23 @@
 
     // 画面の高さには、スマホのアドレスバーの伸び縮みで変わらない clientHeight を使う
     // （window.innerHeight はスクロール中に変わり、終点の位置が飛んでしまうため）
+    // 終点に着くスクロール量は「次のセクションの上端が画面の中央に来たとき」
+    // ただし見出しの帯が短いページでは、それだと読み込み時点で通り過ぎていて端子が動かないため、
+    // 遅くとも「線が固定ヘッダーの下に隠れるとき」までは進み続けるようにする
     const measure = () => {
       const rect = box.getBoundingClientRect();
       const viewport = document.documentElement;
+      const headerHeight = document.querySelector("header")?.offsetHeight ?? 0;
       target ??= document.querySelector("[data-cable-target]");
       size = {
         width: viewport.clientWidth,
         startX: viewport.clientWidth - rect.left,
         height: rect.height,
         end: target
-          ? target.getBoundingClientRect().top + window.scrollY - viewport.clientHeight / 2
+          ? Math.max(
+              target.getBoundingClientRect().top + window.scrollY - viewport.clientHeight / 2,
+              rect.top + window.scrollY - headerHeight,
+            )
           : null,
       };
     };
@@ -70,7 +78,7 @@
       return [0.5, corner + distance];
     };
 
-    // ページの一番上で 0、次のセクションの上端が画面の中央に来たときに 1
+    // ページの一番上で 0、終点のスクロール量（size.end）で 1
     const scrollProgress = () => {
       if (reduceMotion) return 1;
       if (size.end === null) return 0;
