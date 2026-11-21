@@ -1,9 +1,11 @@
 ---
+import { Image } from "astro:assets";
+import CableDivider from "../components/CableDivider.astro";
 import HeroNetwork from "../components/HeroNetwork.astro";
 import Icon from "../components/Icon.astro";
-import CableDivider from "../components/CableDivider.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import heroCables from "../assets/images/hero-cables.png";
 import { company } from "../data/company";
 import { services } from "../data/services";
 import { works } from "../data/works";
@@ -44,56 +46,123 @@ const recruitPoints = [
   description="広島市中区の電気工事会社、株式会社 國弘電設のホームページです。電気設備工事・通信設備工事を手がけ、中国地方・九州全域を中心に全国の現場に対応しています。"
 >
   <!-- メインビジュアル -->
-  <section class="relative overflow-hidden bg-linear-to-br from-white via-white to-cyan-50">
+  <section
+    data-dark-hero
+    class="bg-blueprint-dark relative flex min-h-[min(92vh,880px)] items-center overflow-hidden bg-[#050d14] text-white"
+  >
+    <!-- ケーブルのビジュアル（右側から立体的に浮かび上がらせる） -->
     <div
-      class="pointer-events-none absolute inset-y-0 right-0 w-full opacity-50 md:w-2/3 md:opacity-100"
+      class="pointer-events-none absolute inset-y-0 right-0 w-full overflow-hidden md:w-[64%]"
+      aria-hidden="true"
+    >
+      <Image
+        src={heroCables}
+        alt=""
+        widths={[960, 1440, 1920]}
+        sizes="(min-width: 768px) 64vw, 100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="animate-hero-image h-full w-full object-cover object-center opacity-55 md:opacity-85"
+      />
+      <div
+        class="absolute inset-0 bg-linear-to-r from-[#050d14] via-[#050d14]/70 to-[#050d14]/15"
+      >
+      </div>
+      <div
+        class="absolute inset-0 bg-linear-to-t from-[#050d14] via-transparent to-[#050d14]/60"
+      >
+      </div>
+    </div>
+
+    <!-- 精密配線オーバーレイ -->
+    <div
+      class="pointer-events-none absolute inset-y-0 right-0 w-full opacity-60 md:w-3/4 md:opacity-90"
       data-reveal="fade"
     >
-      <HeroNetwork />
+      <HeroNetwork variant="hero" />
     </div>
-    <div class="relative mx-auto max-w-6xl px-5 pt-20 pb-24 md:px-8 md:pt-32 md:pb-36">
-      <h1
-        class="text-4xl leading-normal font-medium tracking-widest sm:text-6xl sm:leading-normal lg:text-7xl lg:leading-normal"
-      >
-        <span class="block" data-reveal data-reveal-delay="1">電気をつなぐ。</span>
-        <span class="block" data-reveal data-reveal-delay="2">現場を支える。</span>
-      </h1>
-      <p class="mt-6 text-sm tracking-widest text-cyan-700" data-reveal data-reveal-delay="3">
-        Connecting power, supporting every site.
-      </p>
 
-      <div class="mt-16 grid gap-12 md:mt-24 md:grid-cols-12">
-        <div class="md:col-span-6 md:col-start-7" data-reveal data-reveal-delay="4">
-          <p class="leading-loose">
+    <!-- 空間の奥行きを作るアンビエント光 -->
+    <div
+      class="pointer-events-none absolute -top-24 left-1/4 h-[380px] w-[480px] rounded-full bg-cyan-500/12 blur-[130px]"
+      aria-hidden="true"
+    >
+    </div>
+
+    <div
+      class="relative mx-auto w-full max-w-7xl px-5 pt-32 pb-20 md:px-10 md:pt-40 md:pb-24"
+    >
+      <div class="max-w-4xl">
+        <h1
+          class="text-[2.65rem] leading-[1.2] font-bold tracking-[0.06em] sm:text-6xl sm:leading-[1.18] lg:text-[4.75rem] lg:leading-[1.15]"
+        >
+          <span class="block overflow-hidden pb-1">
+            <span class="block" data-reveal="clip" data-reveal-delay="1">
+              電気をつなぐ<span class="text-cyan-400">。</span>
+            </span>
+          </span>
+          <span class="block overflow-hidden pb-1">
+            <span class="block" data-reveal="clip" data-reveal-delay="2">
+              現場を支える<span class="text-yellow-400">。</span>
+            </span>
+          </span>
+        </h1>
+      </div>
+
+      <!-- 下部ドック（リード文・アクション・採用導線） -->
+      <div
+        class="mt-16 grid gap-8 border-t border-white/12 pt-10 md:mt-24 md:grid-cols-12 md:items-end md:gap-10 md:pt-12"
+      >
+        <div class="md:col-span-6 md:col-start-7" data-reveal data-reveal-delay="3">
+          <p class="text-sm leading-loose text-slate-200 md:text-base md:leading-loose">
             電気設備工事・通信設備工事の{company.name}です。中国地方・九州全域を中心に、全国の現場に対応しています。
           </p>
-          <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <div class="mt-8 flex flex-wrap items-center gap-4 sm:gap-6">
             <a
               href="/contact"
-              class="rounded-full bg-cyan-950 px-7 py-3.5 text-sm font-medium tracking-wider text-white hover:bg-cyan-800"
+              class="group inline-flex items-center gap-4 rounded-full bg-yellow-400 py-2 pr-2 pl-7 text-sm font-bold tracking-[0.12em] text-[#050d14] shadow-[0_0_32px_rgba(250,204,21,0.28)] transition-all duration-300 hover:bg-yellow-300"
             >
-              お問い合わせ
+              <span>お問い合わせ</span>
+              <span
+                class="grid size-9 place-items-center rounded-full bg-[#050d14] text-white transition-transform duration-300 group-hover:translate-x-0.5"
+              >
+                <Icon name="arrow-right" class="size-4" />
+              </span>
             </a>
             <a
               href="/service"
-              class="text-sm font-medium tracking-wider underline decoration-cyan-950/30 underline-offset-8 hover:decoration-cyan-950"
+              class="group inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-white/5 px-6 py-3.5 text-sm font-medium tracking-[0.1em] text-white backdrop-blur-sm transition-all duration-300 hover:border-cyan-400/70 hover:bg-cyan-400/10"
             >
-              事業内容を見る
+              <span>事業内容を見る</span>
+              <Icon
+                name="arrow-right"
+                class="size-4 text-cyan-300 transition-transform duration-300 group-hover:translate-x-1"
+              />
             </a>
           </div>
         </div>
 
         <a
           href="#recruit"
-          class="flex items-center justify-between gap-6 self-end border-y border-cyan-950/15 py-5 md:col-span-5 md:row-start-1"
+          class="group relative flex items-center justify-between gap-6 overflow-hidden rounded-2xl border border-white/15 bg-white/[0.06] p-5 backdrop-blur-md transition-all duration-300 hover:border-yellow-400/60 hover:bg-white/[0.1] md:col-span-5 md:row-start-1 md:p-6"
           data-reveal="left"
-          data-reveal-delay="4"
+          data-reveal-delay="3"
         >
-          <span>
-            <span class="block text-xs tracking-widest text-cyan-700">Recruit</span>
-            <span class="mt-1 block font-medium tracking-wider">スタッフ募集中</span>
+          <span
+            class="absolute inset-y-0 left-0 w-1 bg-linear-to-b from-yellow-400 to-cyan-400"
+            aria-hidden="true"
+          ></span>
+          <span class="pl-2">
+            <span class="font-mono block text-sm tracking-[0.18em] text-cyan-300 uppercase">
+              Recruit
+            </span>
+            <span class="mt-1 block text-base font-bold tracking-[0.1em] text-white md:text-lg">
+              スタッフ募集中
+            </span>
           </span>
-          <span class="grid size-10 shrink-0 place-items-center rounded-full bg-yellow-400">
+          <span
+            class="grid size-11 shrink-0 place-items-center rounded-full bg-yellow-400 text-[#050d14] transition-transform duration-300 group-hover:translate-x-1 group-hover:bg-yellow-300"
+          >
             <Icon name="chevron-right" class="size-4" />
           </span>
         </a>
@@ -105,57 +174,126 @@ const recruitPoints = [
   <CableDivider />
 
   <!-- 強み（区切り線の端子は、このセクションが画面の中央に来たところで止まる） -->
-  <section data-cable-target>
-    <div class="mx-auto max-w-6xl px-5 pt-12 pb-24 md:px-8 md:pt-16 md:pb-36">
-      <SectionHeading label="Strengths" title="國弘電設の強み" />
-      <div class="mt-12 grid gap-x-16 gap-y-14 md:mt-16 md:grid-cols-2">
-        {
-          strengths.map((strength, index) => (
-            <div data-reveal data-reveal-delay={String((index % 2) + 1)}>
-              <span data-reveal="line" class="block h-px bg-cyan-950/15" aria-hidden="true" />
-              <Icon name={strength.icon} class="mt-8 size-7 text-cyan-600" />
-              <h3 class="mt-6 text-xl font-medium tracking-wider md:text-2xl">{strength.title}</h3>
-              <p class="mt-4 leading-loose">{strength.text}</p>
+  <section data-cable-target class="bg-[#f8fafc]">
+    <div class="mx-auto max-w-7xl px-5 pt-10 pb-24 md:px-10 md:pt-14 md:pb-36">
+      <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+        <div class="lg:col-span-4">
+          <div class="lg:sticky lg:top-28">
+            <SectionHeading label="Strengths" title="國弘電設の強み" />
+            <div
+              class="mt-8 hidden items-center gap-3 font-mono text-sm tracking-[0.18em] text-[#425869] lg:flex"
+              aria-hidden="true"
+              data-reveal="left"
+              data-reveal-delay="1"
+            >
+              <span>01</span>
+              <span class="h-px w-16 bg-[#081826]/20"></span>
+              <span>04</span>
             </div>
-          ))
-        }
+          </div>
+        </div>
+
+        <div class="grid gap-6 sm:grid-cols-2 lg:col-span-8">
+          {
+            strengths.map((strength, index) => (
+              <article
+                class="group relative overflow-hidden rounded-2xl border border-[#081826]/10 bg-white p-7 shadow-[0_10px_30px_rgba(5,13,20,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-cyan-500/40 hover:shadow-[0_20px_48px_rgba(5,13,20,0.09)] md:p-9"
+                data-reveal
+                data-reveal-delay={String((index % 2) + 1)}
+              >
+                <span
+                  class="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-linear-to-r from-cyan-500 via-cyan-400 to-yellow-400 transition-transform duration-500 group-hover:scale-x-100"
+                  aria-hidden="true"
+                />
+                <div class="flex items-start justify-between gap-4">
+                  <span class="grid size-13 place-items-center rounded-xl border border-cyan-500/20 bg-cyan-50/70 text-cyan-700 transition-colors duration-300 group-hover:border-cyan-400 group-hover:bg-[#050d14] group-hover:text-cyan-300">
+                    <Icon name={strength.icon} class="size-6" />
+                  </span>
+                  <span
+                    class="font-display text-4xl leading-none font-bold tracking-tight text-[#081826]/[0.08] transition-colors duration-300 group-hover:text-cyan-600/20"
+                    aria-hidden="true"
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <h3 class="mt-7 text-xl font-bold tracking-[0.04em] text-[#081826] md:text-[1.35rem]">
+                  {strength.title}
+                </h3>
+                <p class="mt-3.5 text-sm leading-loose text-[#32495a] md:text-[15px] md:leading-loose">
+                  {strength.text}
+                </p>
+              </article>
+            ))
+          }
+        </div>
       </div>
     </div>
   </section>
 
   <!-- 事業内容 -->
-  <section class="bg-slate-50">
-    <div class="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-36">
+  <section class="bg-blueprint-light relative border-y border-[#081826]/8 bg-white">
+    <div class="mx-auto max-w-7xl px-5 py-24 md:px-10 md:py-36">
       <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-        <SectionHeading label="Service" title="事業内容" />
+        <div>
+          <SectionHeading label="Service" title="事業内容" />
+          <p
+            class="mt-6 max-w-2xl text-sm leading-loose text-[#32495a] md:text-base md:leading-loose"
+            data-reveal
+            data-reveal-delay="1"
+          >
+            電気工事業務全般と、それに付随する作業に対応しています。
+          </p>
+        </div>
         <a
           href="/service"
-          class="w-fit text-sm font-medium tracking-wider underline decoration-cyan-950/30 underline-offset-8 hover:decoration-cyan-950"
+          class="group inline-flex w-fit items-center gap-3 rounded-full border border-[#081826]/15 bg-[#f8fafc] px-6 py-3 text-sm font-bold tracking-[0.08em] text-[#081826] transition-all duration-300 hover:border-[#081826] hover:bg-[#081826] hover:text-white"
+          data-reveal="left"
+          data-reveal-delay="1"
         >
-          事業内容を詳しく見る
+          <span>事業内容を詳しく見る</span>
+          <Icon
+            name="arrow-right"
+            class="size-4 transition-transform duration-300 group-hover:translate-x-1"
+          />
         </a>
       </div>
-      <p class="mt-8 max-w-2xl leading-loose" data-reveal data-reveal-delay="1">
-        電気工事業務全般と、それに付随する作業に対応しています。
-      </p>
-      <ul class="mt-12 border-t border-cyan-950/15 md:mt-16">
+
+      <ul class="mt-14 grid gap-6 md:mt-16">
         {
           services.map((service, index) => (
             <li
-              class="grid gap-6 border-b border-cyan-950/15 py-10 md:grid-cols-12 md:gap-8"
+              class="group relative overflow-hidden rounded-2xl border border-[#081826]/10 bg-[#f8fafc] p-7 transition-all duration-300 hover:border-cyan-500/45 hover:bg-white hover:shadow-[0_18px_46px_rgba(5,13,20,0.08)] md:grid md:grid-cols-12 md:items-start md:gap-8 md:p-10"
               data-reveal
               data-reveal-delay={String(index + 1)}
             >
-              <div class="flex items-center gap-4 md:col-span-5">
-                <Icon name={service.icon} class="size-7 shrink-0 text-cyan-600" />
-                <h3 class="text-xl font-medium tracking-wider md:text-2xl">{service.name}</h3>
+              <span
+                class="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 bg-linear-to-b from-cyan-500 to-yellow-400 transition-transform duration-400 group-hover:scale-y-100"
+                aria-hidden="true"
+              />
+              <div class="flex items-center gap-5 md:col-span-5">
+                <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#050d14] text-cyan-300 shadow-xs transition-colors duration-300 group-hover:bg-cyan-600 group-hover:text-white">
+                  <Icon name={service.icon} class="size-6" />
+                </span>
+                <div>
+                  <span class="font-mono block text-sm tracking-[0.18em] text-cyan-700">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h3 class="mt-1 text-xl font-bold tracking-[0.04em] text-[#081826] md:text-2xl">
+                    {service.name}
+                  </h3>
+                </div>
               </div>
-              <div class="md:col-span-7">
-                <p class="leading-loose">{service.description}</p>
+              <div class="mt-6 md:col-span-7 md:mt-0">
+                <p class="text-sm leading-loose text-[#32495a] md:text-base md:leading-loose">
+                  {service.description}
+                </p>
                 {service.items.length > 0 && (
-                  <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm tracking-wider">
+                  <ul class="mt-5 flex flex-wrap gap-2.5 text-sm font-medium tracking-[0.06em] text-[#081826]">
                     {service.items.map((item) => (
-                      <li class="border-l-2 border-cyan-400 pl-3">{item}</li>
+                      <li class="inline-flex items-center gap-2 rounded-lg border border-[#081826]/10 bg-white px-3.5 py-2 shadow-2xs transition-colors group-hover:border-cyan-500/30">
+                        <span class="size-1.5 rounded-full bg-cyan-500" aria-hidden="true" />
+                        {item}
+                      </li>
                     ))}
                   </ul>
                 )}
@@ -168,62 +306,108 @@ const recruitPoints = [
   </section>
 
   <!-- 施工実績 -->
-  <section>
-    <div class="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-36">
-      <SectionHeading label="Works" title="施工実績" />
-      <ul class="mt-12 border-t border-cyan-950/15 md:mt-16">
-        {
-          works.map((work, index) => (
-            <li
-              class="flex flex-col gap-2 border-b border-cyan-950/15 py-6 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
-              data-reveal
-              data-reveal-delay={String(index + 1)}
-            >
-              <span class="text-lg font-medium tracking-wider md:text-xl">{work.name}</span>
-              <span class="text-sm tracking-wider text-cyan-700">{work.category}</span>
-            </li>
-          ))
-        }
-      </ul>
+  <section class="bg-[#f8fafc]">
+    <div class="mx-auto max-w-7xl px-5 py-24 md:px-10 md:py-36">
+      <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+        <div class="lg:col-span-4">
+          <SectionHeading label="Works" title="施工実績" />
+        </div>
+        <div class="lg:col-span-8">
+          <ul
+            class="overflow-hidden rounded-2xl border border-[#081826]/10 bg-white shadow-[0_14px_40px_rgba(5,13,20,0.04)]"
+          >
+            {
+              works.map((work, index) => (
+                <li
+                  class="group relative flex flex-col gap-3 border-b border-[#081826]/8 px-6 py-6 transition-colors duration-200 last:border-b-0 hover:bg-[#f5f8fb] sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-8 sm:py-7"
+                  data-reveal
+                  data-reveal-delay={String(index + 1)}
+                >
+                  <span
+                    class="absolute inset-y-0 left-0 w-1 origin-center scale-y-0 bg-cyan-500 transition-transform duration-300 group-hover:scale-y-100"
+                    aria-hidden="true"
+                  />
+                  <div class="flex items-baseline gap-5">
+                    <span class="font-mono text-sm tracking-[0.14em] text-cyan-700/75 tabular-nums">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span class="text-lg font-bold tracking-[0.04em] text-[#081826] transition-transform duration-300 group-hover:translate-x-1 md:text-xl">
+                      {work.name}
+                    </span>
+                  </div>
+                  <span class="inline-flex w-fit items-center gap-2 rounded-full border border-cyan-700/15 bg-cyan-50/70 px-3.5 py-1 text-sm font-medium tracking-[0.06em] text-cyan-800">
+                    <span class="size-1.5 rounded-full bg-cyan-500" aria-hidden="true" />
+                    {work.category}
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- 採用情報（採用の詳しい情報がないため、お問い合わせへ案内する） -->
-  <section id="recruit" class="scroll-mt-16 bg-cyan-950 text-white md:scroll-mt-20">
-    <div class="mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-36">
+  <section
+    id="recruit"
+    class="bg-dot-dark relative scroll-mt-16 overflow-hidden bg-[#050d14] text-white md:scroll-mt-20"
+  >
+    <div
+      class="pointer-events-none absolute -top-24 right-0 h-[420px] w-[420px] rounded-full bg-cyan-500/16 blur-[130px]"
+      aria-hidden="true"
+    >
+    </div>
+    <div
+      class="pointer-events-none absolute -bottom-32 left-0 h-[360px] w-[360px] rounded-full bg-yellow-400/10 blur-[120px]"
+      aria-hidden="true"
+    >
+    </div>
+
+    <div class="relative mx-auto max-w-7xl px-5 py-24 md:px-10 md:py-36">
       <SectionHeading label="Recruit" title="一緒に働く仲間を募集しています" tone="dark" />
-      <div class="mt-12 grid gap-12 md:mt-16 md:grid-cols-12">
-        <div class="md:col-span-6" data-reveal data-reveal-delay="1">
-          <p class="leading-loose">
+      <div class="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-6" data-reveal data-reveal-delay="1">
+          <p class="text-sm leading-loose text-slate-200 md:text-base md:leading-loose">
             國弘電設では、ともに現場で働く仲間を募集しています。発電所や老人ホームなど、さまざまな現場で電気設備・通信設備の工事に携わることができます。
           </p>
-          <p class="mt-4 leading-loose">
+          <p class="mt-5 text-sm leading-loose text-slate-300 md:text-base md:leading-loose">
             一緒に働きたい方は、お電話またはメールでお気軽にお問い合わせください。
           </p>
           <a
             href="/contact"
-            class="mt-10 inline-flex items-center gap-4 rounded-full bg-yellow-400 py-2 pr-2 pl-7 text-sm font-medium tracking-wider text-cyan-950 hover:bg-yellow-300"
+            class="group mt-10 inline-flex items-center gap-4 rounded-full bg-yellow-400 py-2.5 pr-2.5 pl-8 text-sm font-bold tracking-[0.12em] text-[#050d14] shadow-[0_0_32px_rgba(250,204,21,0.25)] transition-all duration-300 hover:bg-yellow-300"
           >
-            お問い合わせ
-            <span class="grid size-9 place-items-center rounded-full bg-cyan-950 text-white">
-              <Icon name="chevron-right" class="size-4" />
+            <span>お問い合わせ</span>
+            <span
+              class="grid size-10 place-items-center rounded-full bg-[#050d14] text-white transition-transform duration-300 group-hover:translate-x-1"
+            >
+              <Icon name="arrow-right" class="size-4" />
             </span>
           </a>
         </div>
-        <dl
-          class="divide-y divide-white/15 border-y border-white/15 text-sm leading-relaxed md:col-span-5 md:col-start-8"
-          data-reveal
-          data-reveal-delay="2"
-        >
-          {
-            recruitPoints.map((item) => (
-              <div class="flex gap-6 py-4">
-                <dt class="w-28 shrink-0 tracking-wider text-cyan-200">{item.label}</dt>
-                <dd>{item.value}</dd>
-              </div>
-            ))
-          }
-        </dl>
+
+        <div class="lg:col-span-6" data-reveal data-reveal-delay="2">
+          <dl
+            class="overflow-hidden rounded-2xl border border-white/12 bg-white/[0.04] backdrop-blur-md"
+          >
+            {
+              recruitPoints.map((item, idx) => (
+                <div class="grid gap-2 border-b border-white/10 px-6 py-5 last:border-b-0 sm:grid-cols-12 sm:items-baseline sm:gap-6 sm:px-8 sm:py-6">
+                  <dt class="flex items-center gap-3 text-sm font-medium tracking-[0.1em] text-cyan-300 sm:col-span-5">
+                    <span class="font-mono text-sm text-white/45">
+                      0{idx + 1}
+                    </span>
+                    {item.label}
+                  </dt>
+                  <dd class="text-sm leading-relaxed text-white sm:col-span-7 md:text-base">
+                    {item.value}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
       </div>
     </div>
   </section>

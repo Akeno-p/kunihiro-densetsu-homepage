@@ -1,4 +1,5 @@
 ---
+import Icon from "../components/Icon.astro";
 import PageHeader from "../components/PageHeader.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
@@ -13,13 +14,18 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     lead="お探しのページは、移動または削除された可能性があります。"
   />
 
-  <section>
-    <div class="mx-auto max-w-6xl px-5 py-24 md:px-8">
+  <section class="bg-[#f8fafc]">
+    <div class="mx-auto max-w-7xl px-5 py-24 md:px-10">
       <a
         href="/"
-        class="inline-block rounded-full bg-cyan-950 px-7 py-3.5 text-sm font-medium tracking-wider text-white hover:bg-cyan-800"
+        class="group inline-flex items-center gap-4 rounded-full bg-[#050d14] py-2.5 pr-2.5 pl-8 text-sm font-bold tracking-[0.12em] text-white transition-all duration-300 hover:bg-cyan-800"
       >
-        ホームへ戻る
+        <span>ホームへ戻る</span>
+        <span
+          class="grid size-9 place-items-center rounded-full bg-yellow-400 text-[#050d14] transition-transform duration-300 group-hover:translate-x-0.5"
+        >
+          <Icon name="arrow-right" class="size-4" />
+        </span>
       </a>
     </div>
   </section>
