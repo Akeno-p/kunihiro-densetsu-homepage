@@ -1,5 +1,6 @@
 ---
 // セクションの見出し（英語の小見出し＋日本語の見出し）
+// 見出しの文字色は、置かれた場所の文字色をそのまま引き継ぐ
 interface Props {
   label: string;
   title: string;
@@ -11,39 +12,15 @@ const { label, title, id, tone = "light" } = Astro.props;
 ---
 
 <div data-reveal="left">
-  <div class="inline-flex items-center gap-3">
-    <span
-      class:list={[
-        "size-2 rounded-full",
-        tone === "dark"
-          ? "bg-yellow-400 shadow-[0_0_12px_rgba(250,204,21,0.85)]"
-          : "bg-cyan-500 shadow-[0_0_10px_rgba(6,182,212,0.55)]",
-      ]}
-      aria-hidden="true"
-    ></span>
-    <span
-      class:list={[
-        "h-px w-6",
-        tone === "dark" ? "bg-cyan-300/40" : "bg-cyan-600/40",
-      ]}
-      aria-hidden="true"
-    ></span>
-    <p
-      class:list={[
-        "font-mono text-sm font-medium tracking-[0.18em] uppercase",
-        tone === "dark" ? "text-cyan-300" : "text-cyan-700",
-      ]}
-    >
-      {label}
-    </p>
-  </div>
-  <h2
-    id={id}
+  <p
     class:list={[
-      "mt-4 text-3xl leading-[1.28] font-bold tracking-[0.04em] md:text-[2.5rem]",
-      tone === "dark" ? "text-white" : "text-[#081826]",
+      "text-xs tracking-widest",
+      tone === "dark" ? "text-cyan-200" : "text-cyan-700",
     ]}
   >
+    {label}
+  </p>
+  <h2 id={id} class="mt-4 text-3xl leading-snug font-medium tracking-wider md:text-4xl">
     {title}
   </h2>
 </div>

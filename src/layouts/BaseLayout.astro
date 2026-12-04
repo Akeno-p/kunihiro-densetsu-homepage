@@ -23,17 +23,9 @@ const { description, showContactCta = true } = Astro.props;
     <title>{`${company.name} HP`}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
   </head>
-  <body
-    id="top"
-    class="bg-[#f8fafc] text-[#081826] antialiased selection:bg-cyan-400/25 selection:text-cyan-950"
-  >
+  <!-- サイト全体の基本の文字色。各要素はこの色を引き継ぐ -->
+  <body class="bg-white text-cyan-950 antialiased">
     <Header />
     <main>
       <slot />
@@ -42,61 +34,46 @@ const { description, showContactCta = true } = Astro.props;
     <Footer />
 
     <script is:inline>
-      // スクロールして画面に入った要素を、なめらかに表示する（data-reveal を付けた要素が対象）
-      // data-reveal="left"：左から / "fade"：その場で / "line"：線が左から伸びる / "clip"：下から切り出し / 値なし：下から
-      // data-reveal-delay="1"〜"6"：表示を 0.08秒単位で遅らせる
+      // スクロールして画面に入った要素を、ふわっと表示する（data-reveal を付けた要素が対象）
+      // data-reveal="left"：左から / "fade"：その場で / "line"：線が左から伸びる / 値なし：下から
+      // data-reveal-delay="1"〜"5"：表示を 0.1秒単位で遅らせる
       (() => {
         if (!("IntersectionObserver" in window)) return;
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-        const hiddenClassMap = {
-          up: "reveal-hidden-up",
-          left: "reveal-hidden-left",
-          fade: "reveal-hidden-fade",
-          line: "reveal-hidden-line",
-          clip: "reveal-hidden-clip",
+        const hiddenClasses = {
+          up: ["opacity-0", "translate-y-8"],
+          left: ["opacity-0", "-translate-x-8"],
+          fade: ["opacity-0"],
+          line: ["scale-x-0"],
         };
-
-        const reveal = (element) => {
-          const type = element.dataset.reveal || "up";
-          element.classList.remove(hiddenClassMap[type] || hiddenClassMap.up);
+        const delayClasses = {
+          1: "delay-100",
+          2: "delay-200",
+          3: "delay-300",
+          4: "delay-400",
+          5: "delay-500",
         };
 
         const observer = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
               if (!entry.isIntersecting) continue;
-              reveal(entry.target);
-              observer.unobserve(entry.target);
+              const element = entry.target;
+              element.classList.remove(...hiddenClasses[element.dataset.reveal || "up"]);
+              observer.unobserve(element);
             }
           },
-          { rootMargin: "0px 0px -4% 0px", threshold: 0 },
+          { rootMargin: "0px 0px -10% 0px" },
         );
 
-        const elements = Array.from(document.querySelectorAll("[data-reveal]"));
-        const initialVisible = [];
-
-        for (const element of elements) {
+        for (const element of document.querySelectorAll("[data-reveal]")) {
           const type = element.dataset.reveal || "up";
-          const rect = element.getBoundingClientRect();
-          element.classList.add("reveal-init", hiddenClassMap[type] || hiddenClassMap.up);
-          const delayStep = Number(element.dataset.revealDelay || 0);
-          if (delayStep > 0) {
-            element.style.transitionDelay = `${delayStep * 90}ms`;
-          }
-          if (rect.top < window.innerHeight * 0.96) {
-            initialVisible.push(element);
-          } else {
-            observer.observe(element);
-          }
-        }
-
-        if (initialVisible.length > 0) {
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              for (const element of initialVisible) reveal(element);
-            });
-          });
+          element.classList.add("transition", "duration-1000", "ease-out", ...hiddenClasses[type]);
+          if (type === "line") element.classList.add("origin-left");
+          const delay = delayClasses[element.dataset.revealDelay];
+          if (delay) element.classList.add(delay);
+          observer.observe(element);
         }
       })();
     </script>

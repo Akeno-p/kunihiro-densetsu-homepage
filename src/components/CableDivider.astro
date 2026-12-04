@@ -1,36 +1,28 @@
 ---
 // セクションの区切り：配線ルートに見立てた1本の線
-// ダークなメインビジュアル帯と明るいコンテンツ帯を、通電する1本のケーブルでつなぐ
+// 画面の右端から来た線がコンテンツの左端で下へ曲がり、次のセクションの見出しの真上で止まる
 // 線の先の端子（点）は、スクロールに合わせて右端から線の上を進み、
-// data-cable-target を付けた要素の上端が画面の中央に来たところで終点に着く
+// data-cable-target を付けた要素（次のセクション）の上端が画面の中央に来たところで終点に着く
+// （見出しの帯が短いページでは、線が固定ヘッダーの下に隠れるところで終点に着く）
 ---
 
-<div class="relative overflow-x-clip bg-[#f8fafc]" aria-hidden="true">
-  <!-- ダーク帯との境界に走る極細ハイライト -->
-  <div class="h-px w-full bg-linear-to-r from-cyan-500/40 via-cyan-400/15 to-transparent"></div>
-  <div class="mx-auto max-w-7xl px-5 md:px-10">
-    <div class="relative h-16 md:h-22" data-cable>
-      <!-- ベースの配線ガイド（極細ライン） -->
-      <div
-        class="absolute top-0 left-0 h-full w-screen rounded-tl-2xl border-t border-l border-cyan-500/45"
-      >
+<div class="overflow-x-clip" aria-hidden="true">
+  <div class="mx-auto max-w-6xl px-5 md:px-8">
+    <div class="relative h-16 md:h-20" data-cable>
+      <!-- 上の辺が横に走る線、左の辺が下りる線。右側は画面の端で切れる -->
+      <div class="absolute top-0 left-0 h-full w-screen rounded-tl-2xl border-t border-l border-cyan-500">
       </div>
-      <!-- 終点ソケット（左下に固定された受け端子） -->
-      <span
-        class="absolute -bottom-1 -left-[3.5px] size-2 rounded-full border border-cyan-500/70 bg-[#f8fafc]"
-      ></span>
-      <!-- 動く端子：光の輪とコア点。JavaScript が動かないときは終点（左下）に表示する -->
+      <!-- 端子：光の輪と点。JavaScript が動かないときは終点（左下）に表示する -->
       <svg class="absolute inset-0 h-full w-full overflow-visible">
         <circle
           cx="0.5"
           cy="100%"
-          r="14"
+          r="12"
           stroke-width="1"
-          class="fill-cyan-400/15 stroke-cyan-500/40"
+          class="fill-cyan-400/15 stroke-cyan-400/40"
           data-cable-node
         />
-        <circle cx="0.5" cy="100%" r="4.5" class="fill-cyan-500" data-cable-node />
-        <circle cx="0.5" cy="100%" r="2" class="fill-yellow-300" data-cable-node />
+        <circle cx="0.5" cy="100%" r="4" class="fill-cyan-500" data-cable-node />
       </svg>
     </div>
   </div>
@@ -39,14 +31,18 @@
 <script is:inline>
   (() => {
     const box = document.currentScript.previousElementSibling.querySelector("[data-cable]");
-    if (!box) return;
     const nodes = box.querySelectorAll("[data-cable-node]");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const radius = 15.5;
+    const radius = 15.5; // 角丸（rounded-2xl = 16px）の、線の中心を通る半径
     const corner = radius + 0.5;
     let target = null;
-    let size = null;
+    let size = null; // 線の形と終点の位置（読み込み時・画面の幅が変わったときに測る）
 
+    // 画面の高さには、スマホのアドレスバーの伸び縮みで変わらない clientHeight を使う
+    // （window.innerHeight はスクロール中に変わり、終点の位置が飛んでしまうため）
+    // 終点に着くスクロール量は「次のセクションの上端が画面の中央に来たとき」
+    // ただし見出しの帯が短いページでは、それだと読み込み時点で通り過ぎていて端子が動かないため、
+    // 遅くとも「線が固定ヘッダーの下に隠れるとき」までは進み続けるようにする
     const measure = () => {
       const rect = box.getBoundingClientRect();
       const viewport = document.documentElement;
@@ -65,6 +61,7 @@
       };
     };
 
+    // 線の上で、始点（右端）から割合 progress（0〜1）だけ進んだ位置を返す
     const pointAt = (progress) => {
       const horizontal = Math.max(size.startX - corner, 0);
       const arc = (Math.PI / 2) * radius;
@@ -81,6 +78,7 @@
       return [0.5, corner + distance];
     };
 
+    // ページの一番上で 0、終点のスクロール量（size.end）で 1
     const scrollProgress = () => {
       if (reduceMotion) return 1;
       if (size.end === null) return 0;
@@ -95,6 +93,9 @@
       }
     };
 
+    // 端子は、スクロール位置から決まる目標（goal）を毎フレーム少しずつ追いかける
+    // スクロールが飛び飛びに動いても、端子はなめらかに動く
+    // 近づく速さは「1コマ（約16.7ミリ秒）で残りの12%」。経過時間で換算するので、コマ落ちしても速さは変わらない
     let current = 0;
     let goal = 0;
     let frame = 0;
@@ -119,6 +120,7 @@
       if (!frame) frame = requestAnimationFrame(render);
     };
 
+    // 最初は追いかけずに、その場の位置に置く
     const jump = () => {
       measure();
       current = goal = scrollProgress();

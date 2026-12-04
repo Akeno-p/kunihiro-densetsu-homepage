@@ -1,127 +1,148 @@
 ---
-// 電気配線・計装回路をモチーフにした精密グラフィック
-// 直交・45度のバスバー配線と通電パルスで「電気をつなぐ」世界観を表現する
-interface Props {
-  variant?: "hero" | "sub";
-}
+import { createRandom, round, toLine, type Point } from "../lib/network";
 
-const { variant = "hero" } = Astro.props;
+// メインビジュアルの網目のグラフィック（点と点を線でつなぐ＝「電気をつなぐ」）
+// 点の位置は乱数で決めるが、ビルドのたびに形が変わらないよう固定の種（seed）を使う
+const random = createRandom(20211203);
+
+// 各点を、近くの2点と線でつなぐ
+const connect = (points: Point[]) => {
+  const pairs = new Set<string>();
+  points.forEach((point, i) => {
+    points
+      .map((other, j) => ({ j, d: Math.hypot(other.x - point.x, other.y - point.y) }))
+      .filter(({ j, d }) => j !== i && d < 300)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 2)
+      .forEach(({ j }) => pairs.add([Math.min(i, j), Math.max(i, j)].join("-")));
+  });
+  return [...pairs].map((pair) => {
+    const [a, b] = pair.split("-").map((index) => points[Number(index)]);
+    return toLine(a, b);
+  });
+};
+
+// 奥・中間・手前の3層。奥ほど小さく薄くし、ぼかす。層ごとに別々の速さでゆっくり揺らす
+const layers = [
+  {
+    count: 18,
+    size: 2,
+    drift: "0 0; 14 -10; 0 0",
+    duration: "22s",
+    lineClass: "stroke-cyan-500/20",
+    nodeClass: "fill-cyan-400/50",
+    blur: true,
+  },
+  {
+    count: 16,
+    size: 3,
+    drift: "0 0; -12 8; 0 0",
+    duration: "18s",
+    lineClass: "stroke-cyan-500/30",
+    nodeClass: "fill-cyan-500/70",
+    blur: false,
+  },
+  {
+    count: 10,
+    size: 4.5,
+    drift: "0 0; 10 12; 0 0",
+    duration: "14s",
+    lineClass: "stroke-cyan-600/40",
+    nodeClass: "fill-cyan-600",
+    blur: false,
+  },
+].map((layer) => {
+  // 右側ほど点が多くなるように散らす
+  const points: Point[] = Array.from({ length: layer.count }, () => ({
+    x: round(120 + 700 * Math.sqrt(random())),
+    y: round(-40 + 780 * random()),
+    r: round(layer.size * (0.7 + random() * 0.6)),
+  }));
+  return { ...layer, points, lines: connect(points) };
+});
+
+const front = layers[2];
 ---
 
 <svg
   xmlns="http://www.w3.org/2000/svg"
-  viewBox="0 0 900 720"
+  viewBox="0 0 800 700"
   preserveAspectRatio="xMaxYMid slice"
   class="h-full w-full"
   aria-hidden="true"
+  data-hero-network
 >
   <defs>
-    <linearGradient id="trace-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0" />
-      <stop offset="50%" stop-color="#22d3ee" stop-opacity="0.85" />
-      <stop offset="100%" stop-color="#67e8f9" stop-opacity="0.15" />
-    </linearGradient>
-    <linearGradient id="trace-amber" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#facc15" stop-opacity="0" />
-      <stop offset="55%" stop-color="#facc15" stop-opacity="0.95" />
-      <stop offset="100%" stop-color="#fef08a" stop-opacity="0.1" />
-    </linearGradient>
-    <radialGradient id="node-glow-cyan" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45" />
-      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0" />
-    </radialGradient>
-    <radialGradient id="node-glow-amber" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#facc15" stop-opacity="0.55" />
-      <stop offset="100%" stop-color="#facc15" stop-opacity="0" />
-    </radialGradient>
+    <filter id="hero-network-blur">
+      <feGaussianBlur stdDeviation="2.5" />
+    </filter>
   </defs>
 
-  <!-- ベースの精密配線ルート（静的ライン） -->
-  <g fill="none" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1">
-    <path d="M900 110 H620 L540 190 H360 L290 260 V420" />
-    <path d="M900 142 H634 L554 222 H410 L340 292 V540 L260 620" />
-    <path d="M900 174 H648 L568 254 H470" />
-    <path d="M900 340 H700 L610 430 H430 L360 500 H180" />
-    <path d="M900 372 H714 L624 462 H470 L390 542 V720" />
-    <path d="M760 0 V142" />
-    <path d="M540 190 V430" />
-    <path d="M620 462 V640 L540 720" />
-    {variant === "hero" && (
-      <>
-        <path d="M900 540 H740 L670 610 H480" />
-        <path d="M470 254 V360 L410 420 H250" />
-      </>
-    )}
-  </g>
+  {
+    layers.map((layer) => (
+      <g filter={layer.blur ? "url(#hero-network-blur)" : undefined}>
+        <animateTransform
+          attributeName="transform"
+          type="translate"
+          values={layer.drift}
+          dur={layer.duration}
+          repeatCount="indefinite"
+        />
+        {layer.lines.map((line) => (
+          <line {...line} stroke-width="1" class={layer.lineClass} />
+        ))}
+        {layer.points.map((point) => (
+          <circle cx={point.x} cy={point.y} r={point.r} class={layer.nodeClass} />
+        ))}
+      </g>
+    ))
+  }
 
-  <!-- 通電パルス（線の上を光が走る） -->
-  <g fill="none" stroke-linecap="round">
-    <path
-      d="M900 110 H620 L540 190 H360 L290 260 V420"
-      stroke="url(#trace-cyan)"
-      stroke-width="2"
-      class="animate-circuit-flow"
-    />
-    <path
-      d="M900 340 H700 L610 430 H430 L360 500 H180"
-      stroke="url(#trace-cyan)"
-      stroke-width="1.75"
-      class="animate-circuit-flow-slow"
-      style="animation-delay: -2.4s"
-    />
-    <path
-      d="M900 142 H634 L554 222 H410 L340 292 V540 L260 620"
-      stroke="url(#trace-amber)"
-      stroke-width="2"
-      class="animate-circuit-flow-slow"
-      style="animation-delay: -5.1s"
-    />
-  </g>
-
-  <!-- 端子・ジャンクションノード -->
+  <!-- 手前の層の点のまわりに、ゆっくり広がる光の輪を付ける。1つだけ黄色にする -->
   <g>
-    <!-- メイン発光ノード（シアン） -->
-    <circle cx="540" cy="190" r="34" fill="url(#node-glow-cyan)" />
-    <circle
-      cx="540"
-      cy="190"
-      r="9"
-      fill="none"
-      stroke="#22d3ee"
-      stroke-opacity="0.55"
-      stroke-width="1"
-      class="animate-pulse-ring"
+    <animateTransform
+      attributeName="transform"
+      type="translate"
+      values={front.drift}
+      dur={front.duration}
+      repeatCount="indefinite"
     />
-    <circle cx="540" cy="190" r="3.5" fill="#67e8f9" />
-
-    <!-- アクセント発光ノード（スパークアンバー） -->
-    <circle cx="610" cy="430" r="38" fill="url(#node-glow-amber)" />
-    <circle
-      cx="610"
-      cy="430"
-      r="10"
-      fill="none"
-      stroke="#facc15"
-      stroke-opacity="0.65"
-      stroke-width="1"
-      class="animate-pulse-ring"
-      style="animation-delay: -1.4s"
-    />
-    <circle cx="610" cy="430" r="3.5" fill="#facc15" />
-
-    <!-- サブ端子 -->
-    <circle cx="360" cy="190" r="2.5" fill="#38bdf8" fill-opacity="0.7" />
-    <circle cx="470" cy="254" r="2.5" fill="#38bdf8" fill-opacity="0.7" />
-    <circle cx="290" cy="420" r="3" fill="#22d3ee" fill-opacity="0.8" />
-    <circle cx="430" cy="430" r="2.5" fill="#38bdf8" fill-opacity="0.6" />
-    <circle cx="620" cy="640" r="2.5" fill="#38bdf8" fill-opacity="0.55" />
-    <circle cx="760" cy="142" r="2.5" fill="#22d3ee" fill-opacity="0.7" />
-
-    <!-- 回路図のレジストレーションマーク（十字） -->
-    <g stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1">
-      <path d="M700 264 v12 M694 270 h12" />
-      <path d="M470 114 v12 M464 120 h12" />
-      <path d="M740 534 v12 M734 540 h12" />
-    </g>
+    {
+      front.points.slice(0, 4).map((point, i) => (
+        <circle
+          cx={point.x}
+          cy={point.y}
+          r={point.r * 3}
+          stroke-width="1"
+          class={i === 0 ? "fill-yellow-400/20 stroke-yellow-400/60" : "fill-cyan-400/10 stroke-cyan-400/40"}
+        >
+          <animate
+            attributeName="r"
+            values={`${point.r * 2};${point.r * 4};${point.r * 2}`}
+            dur="4s"
+            begin={`${i}s`}
+            repeatCount="indefinite"
+          />
+        </circle>
+      ))
+    }
+    <circle cx={front.points[0].x} cy={front.points[0].y} r={front.points[0].r} class="fill-yellow-400" />
   </g>
 </svg>
+
+<script is:inline>
+  // 動きを減らす設定の環境と、スマホ幅（Tailwind の md 未満）の画面では、網目の揺れを止める
+  // （スマホではぼかしのかかった図形を動かし続ける負担が大きく、ほかの動きがカクつくため）
+  (() => {
+    const network = document.querySelector("[data-hero-network]");
+    if (!network) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const smallScreen = window.matchMedia("(width < 48rem)");
+    const update = () => {
+      if (reduceMotion.matches || smallScreen.matches) network.pauseAnimations();
+      else network.unpauseAnimations();
+    };
+    update();
+    smallScreen.addEventListener("change", update);
+  })();
+</script>

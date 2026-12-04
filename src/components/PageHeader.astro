@@ -1,5 +1,6 @@
 ---
 // 下層ページの見出しの帯（パンくずリスト・英語の小見出し・ページ名・リード文）
+// 背景はトップページのメインビジュアルと同じグラデーションと網目のグラフィック
 import HeroNetwork from "./HeroNetwork.astro";
 
 interface Props {
@@ -11,67 +12,34 @@ interface Props {
 const { label, title, lead } = Astro.props;
 ---
 
-<section
-  data-dark-hero
-  class="bg-blueprint-dark relative overflow-hidden bg-[#050d14] text-white"
->
-  <!-- 立体的なライティング演出 -->
+<section class="relative overflow-hidden bg-linear-to-br from-white via-white to-cyan-50">
   <div
-    class="pointer-events-none absolute -top-32 right-0 h-[420px] w-[520px] rounded-full bg-cyan-500/15 blur-[120px]"
-    aria-hidden="true"
-  >
-  </div>
-  <div
-    class="pointer-events-none absolute -bottom-24 left-1/4 h-[260px] w-[380px] rounded-full bg-cyan-400/10 blur-[100px]"
-    aria-hidden="true"
-  >
-  </div>
-
-  <!-- 精密回路グラフィック -->
-  <div
-    class="pointer-events-none absolute inset-y-0 right-0 w-full opacity-55 md:w-3/5 md:opacity-90"
+    class="pointer-events-none absolute inset-y-0 right-0 w-full opacity-40 md:w-1/2 md:opacity-70"
     data-reveal="fade"
   >
-    <HeroNetwork variant="sub" />
+    <HeroNetwork />
   </div>
-
-  <div class="relative mx-auto max-w-7xl px-5 pt-28 pb-16 md:px-10 md:pt-36 md:pb-24">
+  <div class="relative mx-auto max-w-6xl px-5 pt-10 pb-16 md:px-8 md:pt-14 md:pb-24">
     <nav aria-label="パンくずリスト">
-      <ol class="flex items-center gap-2.5 text-sm tracking-[0.1em] text-slate-400">
-        <li>
-          <a href="/" class="transition-colors hover:text-cyan-300">ホーム</a>
-        </li>
-        <li aria-hidden="true" class="font-mono text-cyan-500/60">/</li>
-        <li aria-current="page" class="text-white/90">{title}</li>
+      <ol class="flex items-center gap-2 text-xs tracking-wider">
+        <li><a href="/" class="hover:opacity-60">ホーム</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page">{title}</li>
       </ol>
     </nav>
-
-    <div class="mt-12 inline-flex items-center gap-3 md:mt-16" data-reveal="left">
-      <span
-        class="size-2 rounded-full bg-yellow-400 shadow-[0_0_12px_rgba(250,204,21,0.85)]"
-        aria-hidden="true"
-      ></span>
-      <span class="h-px w-6 bg-cyan-300/40" aria-hidden="true"></span>
-      <p class="font-mono text-sm font-medium tracking-[0.2em] text-cyan-300 uppercase">
-        {label}
-      </p>
-    </div>
-
+    <p class="mt-14 text-xs tracking-widest text-cyan-700 md:mt-20" data-reveal="left">
+      {label}
+    </p>
     <h1
-      class="mt-5 text-4xl leading-[1.2] font-bold tracking-[0.06em] md:text-6xl md:leading-[1.15]"
+      class="mt-4 text-4xl leading-snug font-medium tracking-widest md:text-6xl md:leading-snug"
       data-reveal
       data-reveal-delay="1"
     >
       {title}
     </h1>
-
     {
       lead && (
-        <p
-          class="mt-7 max-w-2xl text-sm leading-loose text-slate-300 md:text-base md:leading-loose"
-          data-reveal
-          data-reveal-delay="2"
-        >
+        <p class="mt-8 max-w-2xl leading-loose" data-reveal data-reveal-delay="2">
           {lead}
         </p>
       )
